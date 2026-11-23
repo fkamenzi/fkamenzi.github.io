@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap | Campus Peer-to-Peer TimeBank</title>
+  <!-- Tailwind CSS via CDN for clean, responsive UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand & SDG Badge -->
+      <div class="flex items-center gap-3">
+        <div class="bg-indigo-600 text-white w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xl shadow">
+          <i class="fa-solid fa-repeat"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-xl tracking-tight text-slate-900">SkillSwap</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+            SDG 4 & 10 TimeBank
+          </span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-lg">
+        <button onclick="switchTab('marketplace')" id="tab-marketplace" class="px-4 py-1.5 rounded-md text-sm font-semibold bg-white text-indigo-600 shadow-sm transition">
+          Explore Skills
+        </button>
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="px-4 py-1.5 rounded-md text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+          My Sessions <span id="booking-count" class="ml-1 bg-indigo-100 text-indigo-700 text-xs px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+
+      <!-- User Credits & Post CTA -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-full text-sm font-bold" title="1 Hour = 1 Time Credit">
+          <i class="fa-solid fa-coins text-amber-500"></i>
+          <span id="credit-balance">3</span> Credits
+        </div>
+        <button onclick="openPostModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-plus"></i> Offer a Skill
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO BANNER -->
+  <header class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white py-10 px-4">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="max-w-xl">
+        <h1 class="text-3xl md:text-4xl font-extrabold mb-2">Trade Skills, Not Money.</h1>
+        <p class="text-indigo-100 text-sm md:text-base">
+          A peer-to-peer campus micro-tutoring exchange. Teach what you know for 1 hour to earn 1 Time Credit, and spend it to learn something new from fellow students.
+        </p>
+      </div>
+      <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-4 text-sm max-w-xs w-full">
+        <div class="font-bold text-amber-300 mb-1"><i class="fa-solid fa-earth-asia mr-1"></i> UN SDG Impact</div>
+        <p class="text-xs text-indigo-100 leading-relaxed">
+          Promoting <strong>Quality Education (SDG 4)</strong> and <strong>Reduced Inequalities (SDG 10)</strong> by making academic and language tutoring accessible to every student.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full">
+
+    <!-- VIEW 1: MARKETPLACE -->
+    <section id="view-marketplace">
+      <!-- Search & Category Filter Bar -->
+      <div class="flex flex-col md:flex-row gap-4 justify-between items-center mb-6">
+        <div class="relative w-full md:w-80">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+          <input type="text" id="search-input" onkeyup="renderSkills()" placeholder="Search Python, Mandarin, Guitar..." 
+            class="w-full pl-10 pr-4 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="flex flex-wrap gap-2 w-full md:w-auto" id="category-filters">
+          <button onclick="setCategory('All')" class="cat-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white">All</button>
+          <button onclick="setCategory('Tech & Coding')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">Tech & Coding</button>
+          <button onclick="setCategory('Languages')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">Languages</button>
+          <button onclick="setCategory('Academics')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">Academics</button>
+          <button onclick="setCategory('Arts & Music')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">Arts & Music</button>
+        </div>
+      </div>
+
+      <!-- Skills Grid -->
+      <div id="skills-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Cards injected dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: USER DASHBOARD (BOOKINGS) -->
+    <section id="view-dashboard" class="hidden">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">My Learning & Teaching Sessions</h2>
+          <p class="text-sm text-slate-500">Manage your requested micro-tutoring sessions and credit transactions.</p>
+        </div>
+        <button onclick="resetDemoData()" class="text-xs text-slate-400 hover:text-red-500 underline">
+          Reset Demo Data
+        </button>
+      </div>
+
+      <div id="bookings-list" class="space-y-4">
+        <!-- Bookings injected dynamically by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+    SkillSwap Campus Prototype (50% Milestone Demo) &bull; Aligned with UN SDGs 4 & 10
+  </footer>
+
+  <!-- MODAL 1: OFFER A SKILL FORM -->
+  <div id="post-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Offer a Skill (Earn +1 Credit/hr)</h3>
+        <button onclick="closePostModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handlePostSkill(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Skill Title</label>
+          <input type="text" id="skill-title" required placeholder="e.g., C++ Data Structures Help" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <select id="skill-category" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white outline-none">
+              <option value="Tech & Coding">Tech & Coding</option>
+              <option value="Languages">Languages</option>
+              <option value="Academics">Academics</option>
+              <option value="Arts & Music">Arts & Music</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Your Name / Major</label>
+            <input type="text" id="skill-tutor" required placeholder="e.g., Alex (CS Yr 2)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">What will you teach in 1 hour?</label>
+          <textarea id="skill-desc" rows="3" required placeholder="Describe your session, tools needed, and skill level..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Skill You Want in Return (Optional)</label>
+          <input type="text" id="skill-wanted" placeholder="e.g., Conversational Mandarin or UI Design" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closePostModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow">Publish Listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: BOOKING CONFIRMATION -->
+  <div id="book-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div class="flex justify-between items-center mb-3">
+        <span id="modal-category" class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Category</span>
+        <button onclick="closeBookModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <h3 id="modal-title" class="text-xl font-bold text-slate-900 mb-1">Skill Title</h3>
+      <p id="modal-tutor" class="text-xs text-slate-500 mb-4">Offered by Tutor</p>
+      <p id="modal-desc" class="text-sm text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-100 mb-4">Description</p>
+      
+      <div class="mb-4">
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Select Preferred Time Slot</label>
+        <select id="booking-time" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+          <option>Tomorrow, 4:00 PM – 5:00 PM (Campus Library)</option>
+          <option>Thursday, 7:00 PM – 8:00 PM (Online / Google Meet)</option>
+          <option>Saturday, 2:00 PM – 3:00 PM (Student Union)</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-between bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg text-xs text-amber-800 mb-5">
+        <span>Session Cost:</span>
+        <span class="font-bold">1 Time Credit (1 Hour)</span>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="closeBookModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+        <button onclick="confirmBooking()" class="px-5 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow">
+          Confirm & Spend 1 Credit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-msg">Action successful!</span>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // Initial Sample Data for Demo
+    const defaultSkills = [
+      {
+        id: 1,
+        title: "Python & C++ Data Structures Debugging",
+        category: "Tech & Coding",
+        tutor: "Kevin Lin (Informatics Yr 3)",
+        desc: "Stuck on linked lists, trees, or homework bugs? Bring your code and we will trace and fix it step-by-step.",
+        wanted: "English Speaking Practice"
+      },
+      {
+        id: 2,
+        title: "Conversational Mandarin & Survival Phrases",
+        category: "Languages",
+        tutor: "Chloe Chen (Applied Linguistics)",
+        desc: "Practice ordering food, asking directions, and daily campus conversations in a relaxed 1-on-1 coffee chat.",
+        wanted: "Guitar Chords or Photography"
+      },
+      {
+        id: 3,
+        title: "Calculus I & Linear Algebra Exam Prep",
+        category: "Academics",
+        tutor: "David Wu (Mechanical Eng.)",
+        desc: "Clear visual explanations of derivatives, integrals, and matrix transformations with past exam walkthroughs.",
+        wanted: "Web Design / CSS"
+      },
+      {
+        id: 4,
+        title: "Acoustic Guitar Basics & Chords",
+        category: "Arts & Music",
+        tutor: "Maya Lin (Design Yr 2)",
+        desc: "Learn your first 4 open chords, strumming patterns, and play a full pop song within 60 minutes. Extra guitar available!",
+        wanted: "Excel or Data Analysis"
+      },
+      {
+        id: 5,
+        title: "IELTS / TOEFL Speaking Mock Interview",
+        category: "Languages",
+        tutor: "Menzi D. (IBPI Student)",
+        desc: "Full 1-hour speaking practice with instant vocabulary upgrades, fluency tips, and confidence building.",
+        wanted: "Traditional Chinese Reading"
+      },
+      {
+        id: 6,
+        title: "Figma UI/UX Wireframing Crash Course",
+        category: "Tech & Coding",
+        tutor: "Sarah Tseng (Info Comm.)",
+        desc: "Learn auto-layout, components, and prototyping in Figma to build clean interfaces for your class projects.",
+        wanted: "Spanish or French Basics"
+      }
+    ];
+
+    // App State (loaded from localStorage if available)
+    let skills = JSON.parse(localStorage.getItem('skillswap_skills')) || defaultSkills;
+    let bookings = JSON.parse(localStorage.getItem('skillswap_bookings')) || [];
+    let credits = parseInt(localStorage.getItem('skillswap_credits')) || 3;
+    let currentCategory = 'All';
+    let selectedSkillId = null;
+
+    function saveState() {
+      localStorage.setItem('skillswap_skills', JSON.stringify(skills));
+      localStorage.setItem('skillswap_bookings', JSON.stringify(bookings));
+      localStorage.setItem('skillswap_credits', credits);
+      updateHeaderUI();
+    }
+
+    function updateHeaderUI() {
+      document.getElementById('credit-balance').innerText = credits;
+      document.getElementById('booking-count').innerText = bookings.length;
+    }
+
+    // Category Filter Logic
+    function setCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.innerText === cat) {
+          btn.className = "cat-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white";
+        } else {
+          btn.className = "cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100";
+        }
+      });
+      renderSkills();
+    }
+
+    // Render Marketplace Cards
+    function renderSkills() {
+      const grid = document.getElementById('skills-grid');
+      const query = document.getElementById('search-input').value.toLowerCase();
+
+      const filtered = skills.filter(s => {
+        const matchesCat = currentCategory === 'All' || s.category === currentCategory;
+        const matchesSearch = s.title.toLowerCase().includes(query) || 
+                              s.desc.toLowerCase().includes(query) || 
+                              s.tutor.toLowerCase().includes(query);
+        return matchesCat && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">No matching skills found. Try another keyword or offer your own!</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(skill => `
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start mb-3">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700">${skill.category}</span>
+              <span class="text-xs font-bold text-amber-600 flex items-center gap-1">
+                <i class="fa-solid fa-clock"></i> 1 Credit
+              </span>
+            </div>
+            <h3 class="font-bold text-lg text-slate-900 mb-1 leading-snug">${skill.title}</h3>
+            <p class="text-xs text-slate-500 mb-3"><i class="fa-solid fa-user-graduate mr-1"></i> ${skill.tutor}</p>
+            <p class="text-sm text-slate-600 mb-4 line-clamp-3">${skill.desc}</p>
+          </div>
+          
+          <div class="pt-3 border-t border-slate-100">
+            <div class="text-xs text-slate-500 mb-3">
+              <span class="font-semibold text-slate-700">Looking for:</span> ${skill.wanted || 'Open to anything'}
+            </div>
+            <button onclick="openBookModal(${skill.id})" class="w-full py-2 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold rounded-lg transition">
+              Request 1-Hour Session
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Render User Dashboard Bookings
+    function renderBookings() {
+      const list = document.getElementById('bookings-list');
+      if (bookings.length === 0) {
+        list.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-xl p-10 text-center">
+            <p class="text-slate-500 text-sm mb-3">You haven't requested any skill sessions yet.</p>
+            <button onclick="switchTab('marketplace')" class="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg">Browse Skills</button>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = bookings.map((b, index) => `
+        <div class="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">${b.status}</span>
+              <span class="text-xs text-slate-400">${b.time}</span>
+            </div>
+            <h4 class="font-bold text-slate-900">${b.title}</h4>
+            <p class="text-xs text-slate-500">Tutor: ${b.tutor}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            ${b.status === 'Pending' ? `
+              <button onclick="completeSession(${index})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg">
+                Mark Completed
+              </button>
+            ` : `<span class="text-xs font-semibold text-emerald-600"><i class="fa-solid fa-check-double"></i> Completed</span>`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Tab Switching
+    function switchTab(tab) {
+      const marketView = document.getElementById('view-marketplace');
+      const dashView = document.getElementById('view-dashboard');
+      const marketTab = document.getElementById('tab-marketplace');
+      const dashTab = document.getElementById('tab-dashboard');
+
+      if (tab === 'marketplace') {
+        marketView.classList.remove('hidden');
+        dashView.classList.add('hidden');
+        marketTab.className = "px-4 py-1.5 rounded-md text-sm font-semibold bg-white text-indigo-600 shadow-sm transition";
+        dashTab.className = "px-4 py-1.5 rounded-md text-sm font-semibold text-slate-600 hover:text-slate-900 transition";
+        renderSkills();
+      } else {
+        marketView.classList.add('hidden');
+        dashView.classList.remove('hidden');
+        dashTab.className = "px-4 py-1.5 rounded-md text-sm font-semibold bg-white text-indigo-600 shadow-sm transition";
+        marketTab.className = "px-4 py-1.5 rounded-md text-sm font-semibold text-slate-600 hover:text-slate-900 transition";
+        renderBookings();
+      }
+    }
+
+    // Post Skill Modal Controls
+    function openPostModal() {
+      document.getElementById('post-modal').classList.remove('hidden');
+      document.getElementById('post-modal').classList.add('flex');
+    }
+    function closePostModal() {
+      document.getElementById('post-modal').classList.add('hidden');
+      document.getElementById('post-modal').classList.remove('flex');
+    }
+
+    function handlePostSkill(e) {
+      e.preventDefault();
+      const newSkill = {
+        id: Date.now(),
+        title: document.getElementById('skill-title').value,
+        category: document.getElementById('skill-category').value,
+        tutor: document.getElementById('skill-tutor').value,
+        desc: document.getElementById('skill-desc').value,
+        wanted: document.getElementById('skill-wanted').value
+      };
+      skills.unshift(newSkill);
+      credits += 1; // Bonus 1 credit for contributing a skill listing
+      saveState();
+      renderSkills();
+      closePostModal();
+      e.target.reset();
+      showToast("Skill published! You earned +1 starter credit.");
+    }
+
+    // Book Session Modal Controls
+    function openBookModal(id) {
+      const skill = skills.find(s => s.id === id);
+      if (!skill) return;
+      selectedSkillId = id;
+      document.getElementById('modal-category').innerText = skill.category;
+      document.getElementById('modal-title').innerText = skill.title;
+      document.getElementById('modal-tutor').innerText = `Offered by ${skill.tutor}`;
+      document.getElementById('modal-desc').innerText = skill.desc;
+      
+      document.getElementById('book-modal').classList.remove('hidden');
+      document.getElementById('book-modal').classList.add('flex');
+    }
+    function closeBookModal() {
+      document.getElementById('book-modal').classList.add('hidden');
+      document.getElementById('book-modal').classList.remove('flex');
+    }
+
+    function confirmBooking() {
+      if (credits <= 0) {
+        alert("Not enough Time Credits! Offer a skill first to earn more credits.");
+        closeBookModal();
+        return;
+      }
+      const skill = skills.find(s => s.id === selectedSkillId);
+      const timeSlot = document.getElementById('booking-time').value;
+      
+      credits -= 1;
+      bookings.unshift({
+        title: skill.title,
+        tutor: skill.tutor,
+        time: timeSlot,
+        status: 'Pending'
+      });
+
+      saveState();
+      closeBookModal();
+      showToast("Session requested! 1 Time Credit reserved.");
+    }
+
+    function completeSession(index) {
+      bookings[index].status = 'Completed';
+      saveState();
+      renderBookings();
+      showToast("Session marked as completed!");
+    }
+
+    function resetDemoData() {
+      localStorage.clear();
+      skills = [...defaultSkills];
+      bookings = [];
+      credits = 3;
+      saveState();
+      renderSkills();
+      renderBookings();
+      showToast("Demo data reset to defaults.");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').innerText = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    // Initialize Page
+    updateHeaderUI();
+    renderSkills();
+  </script>
+</body>
+</html>
