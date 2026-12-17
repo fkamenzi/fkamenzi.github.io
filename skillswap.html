@@ -3,138 +3,324 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SkillSwap | Campus Peer-to-Peer TimeBank</title>
-  <!-- Tailwind CSS via CDN for clean, responsive UI -->
+  <title>SkillSwap | The Campus TimeBank (SDG 4 & 10)</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet" />
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    /* Modal animation */
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-modal { animation: fadeScale 0.2s ease-out forwards; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
   <!-- TOP NAVIGATION BAR -->
-  <nav class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-      <!-- Brand & SDG Badge -->
-      <div class="flex items-center gap-3">
-        <div class="bg-indigo-600 text-white w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xl shadow">
+  <nav class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('marketplace')">
+        <div class="bg-gradient-to-br from-indigo-600 to-violet-600 text-white w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg shadow-md">
           <i class="fa-solid fa-repeat"></i>
         </div>
         <div>
-          <span class="font-extrabold text-xl tracking-tight text-slate-900">SkillSwap</span>
-          <span class="hidden sm:inline-block ml-2 text-xs font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
-            SDG 4 & 10 TimeBank
-          </span>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-xl tracking-tight text-slate-900">SkillSwap</span>
+            <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+              <i class="fa-solid fa-earth-asia"></i> SDG 4 & 10
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 -mt-0.5 hidden sm:block">The Campus TimeBank</p>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-lg">
-        <button onclick="switchTab('marketplace')" id="tab-marketplace" class="px-4 py-1.5 rounded-md text-sm font-semibold bg-white text-indigo-600 shadow-sm transition">
-          Explore Skills
+      <!-- Center Navigation Tabs -->
+      <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl order-3 md:order-2 w-full md:w-auto justify-center">
+        <button onclick="switchTab('marketplace')" id="tab-marketplace"
+          class="flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-semibold bg-white text-indigo-600 shadow-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-compass"></i> Explore Skills
         </button>
-        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="px-4 py-1.5 rounded-md text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
-          My Sessions <span id="booking-count" class="ml-1 bg-indigo-100 text-indigo-700 text-xs px-1.5 py-0.5 rounded-full">0</span>
+        <button onclick="switchTab('dashboard')" id="tab-dashboard"
+          class="flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-2 relative">
+          <i class="fa-solid fa-calendar-check"></i> My Sessions
+          <span id="booking-count" class="bg-indigo-100 text-indigo-700 text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+          <span id="nav-notif-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
         </button>
       </div>
 
-      <!-- User Credits & Post CTA -->
-      <div class="flex items-center gap-3">
-        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-full text-sm font-bold" title="1 Hour = 1 Time Credit">
+      <!-- Right Actions: Credits, Offer Skill, Auth/Profile -->
+      <div class="flex items-center gap-2.5 order-2 md:order-3">
+        <!-- Time Credits Badge -->
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-full text-sm font-bold shadow-xs"
+          title="1 Hour Taught = 1 Time Credit">
           <i class="fa-solid fa-coins text-amber-500"></i>
-          <span id="credit-balance">3</span> Credits
+          <span id="credit-balance">3</span>
+          <span class="hidden sm:inline text-xs font-semibold">Credits</span>
         </div>
-        <button onclick="openPostModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition flex items-center gap-2">
-          <i class="fa-solid fa-plus"></i> Offer a Skill
+
+        <!-- Offer Skill CTA -->
+        <button onclick="openPostModal()"
+          class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+          <i class="fa-solid fa-plus"></i>
+          <span class="hidden sm:inline">Offer a Skill</span>
         </button>
+
+        <!-- Auth / User Menu -->
+        <div id="auth-area" class="flex items-center gap-2">
+          <button onclick="openAuthModal('login')" id="btn-open-auth"
+            class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-user"></i>
+            <span>Log In</span>
+          </button>
+        </div>
       </div>
     </div>
   </nav>
 
   <!-- HERO BANNER -->
-  <header class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white py-10 px-4">
-    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-      <div class="max-w-xl">
-        <h1 class="text-3xl md:text-4xl font-extrabold mb-2">Trade Skills, Not Money.</h1>
-        <p class="text-indigo-100 text-sm md:text-base">
-          A peer-to-peer campus micro-tutoring exchange. Teach what you know for 1 hour to earn 1 Time Credit, and spend it to learn something new from fellow students.
+  <header class="bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700 text-white py-10 px-4 sm:px-6 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 relative z-10">
+      <div class="max-w-2xl text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-semibold px-3 py-1 rounded-full mb-4">
+          <i class="fa-solid fa-clock text-amber-300"></i>
+          <span>1 Hour Taught = 1 Time Credit &bull; Zero Money Required</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-3">
+          Trade Skills, Not Money.
+        </h1>
+        <p class="text-indigo-100 text-sm sm:text-base leading-relaxed mb-6">
+          A peer-to-peer campus micro-tutoring TimeBank. Share what you know—from Python debugging to Mandarin practice—earn Time Credits, and spend them to learn from fellow students.
         </p>
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+          <button onclick="openPostModal()" class="bg-white text-indigo-700 hover:bg-indigo-50 px-5 py-2.5 rounded-xl text-sm font-bold shadow-md transition flex items-center gap-2">
+            <i class="fa-solid fa-chalkboard-user"></i> Share a Skill (+1 Credit)
+          </button>
+          <a href="#marketplace-controls" class="bg-indigo-800/60 hover:bg-indigo-800 border border-white/20 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition">
+            Browse Tutors
+          </a>
+        </div>
       </div>
-      <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-4 text-sm max-w-xs w-full">
-        <div class="font-bold text-amber-300 mb-1"><i class="fa-solid fa-earth-asia mr-1"></i> UN SDG Impact</div>
-        <p class="text-xs text-indigo-100 leading-relaxed">
-          Promoting <strong>Quality Education (SDG 4)</strong> and <strong>Reduced Inequalities (SDG 10)</strong> by making academic and language tutoring accessible to every student.
+
+      <!-- SDG Impact Card & Live Stats -->
+      <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 max-w-sm w-full shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-bold text-amber-300 text-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-earth-asia"></i> UN SDG Campus Impact
+          </span>
+          <span id="connection-badge" class="text-[11px] bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 px-2 py-0.5 rounded-full font-semibold">
+            Live
+          </span>
+        </div>
+        <p class="text-xs text-indigo-50 leading-relaxed mb-4">
+          Advancing <strong>SDG 4 (Quality Education)</strong> and <strong>SDG 10 (Reduced Inequalities)</strong> by valuing every student's hour equally regardless of background.
         </p>
+        <div class="grid grid-cols-3 gap-2 text-center bg-black/15 rounded-xl p-3">
+          <div>
+            <div id="stat-listings" class="text-lg font-extrabold text-white">6</div>
+            <div class="text-[10px] text-indigo-200 uppercase tracking-wide">Skills</div>
+          </div>
+          <div>
+            <div id="stat-sessions" class="text-lg font-extrabold text-white">0</div>
+            <div class="text-[10px] text-indigo-200 uppercase tracking-wide">Sessions</div>
+          </div>
+          <div>
+            <div id="stat-reviews" class="text-lg font-extrabold text-white">6</div>
+            <div class="text-[10px] text-indigo-200 uppercase tracking-wide">Reviews</div>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CONTENT AREA -->
-  <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full">
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-grow w-full">
 
-    <!-- VIEW 1: MARKETPLACE -->
+    <!-- VIEW 1: SKILL MARKETPLACE -->
     <section id="view-marketplace">
-      <!-- Search & Category Filter Bar -->
-      <div class="flex flex-col md:flex-row gap-4 justify-between items-center mb-6">
-        <div class="relative w-full md:w-80">
+      <div id="marketplace-controls" class="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center mb-6">
+        <!-- Search Input -->
+        <div class="relative w-full md:w-96">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-          <input type="text" id="search-input" onkeyup="renderSkills()" placeholder="Search Python, Mandarin, Guitar..." 
-            class="w-full pl-10 pr-4 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input type="text" id="search-input" oninput="renderSkills()"
+            placeholder="Search Python, Mandarin, Guitar, Tutor..."
+            class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
         </div>
 
-        <div class="flex flex-wrap gap-2 w-full md:w-auto" id="category-filters">
-          <button onclick="setCategory('All')" class="cat-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white">All</button>
-          <button onclick="setCategory('Tech & Coding')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">Tech & Coding</button>
-          <button onclick="setCategory('Languages')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">Languages</button>
-          <button onclick="setCategory('Academics')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">Academics</button>
-          <button onclick="setCategory('Arts & Music')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">Arts & Music</button>
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap gap-2" id="category-filters">
+          <button onclick="setCategory('All')" class="cat-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-xs transition">All</button>
+          <button onclick="setCategory('Tech & Coding')" class="cat-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 transition">Tech & Coding</button>
+          <button onclick="setCategory('Languages')" class="cat-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 transition">Languages</button>
+          <button onclick="setCategory('Academics')" class="cat-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 transition">Academics</button>
+          <button onclick="setCategory('Arts & Music')" class="cat-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 transition">Arts & Music</button>
         </div>
       </div>
 
       <!-- Skills Grid -->
       <div id="skills-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Cards injected dynamically by JS -->
+        <!-- Dynamically rendered -->
       </div>
     </section>
 
-    <!-- VIEW 2: USER DASHBOARD (BOOKINGS) -->
+    <!-- VIEW 2: MY SESSIONS DASHBOARD -->
     <section id="view-dashboard" class="hidden">
-      <div class="flex items-center justify-between mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h2 class="text-2xl font-bold text-slate-900">My Learning & Teaching Sessions</h2>
-          <p class="text-sm text-slate-500">Manage your requested micro-tutoring sessions and credit transactions.</p>
+          <h2 class="text-2xl font-extrabold text-slate-900">My Sessions & Credit Ledger</h2>
+          <p class="text-sm text-slate-500">Coordinate with tutors via real-time chat, settle completed sessions, and leave 5-star reviews.</p>
         </div>
-        <button onclick="resetDemoData()" class="text-xs text-slate-400 hover:text-red-500 underline">
-          Reset Demo Data
+        <button onclick="resetDemoData()"
+          class="self-start sm:self-auto px-3.5 py-2 bg-white border border-slate-300 hover:border-rose-300 hover:text-rose-600 text-slate-600 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-xs">
+          <i class="fa-solid fa-rotate-left"></i> Reset Demo Data
         </button>
       </div>
 
-      <div id="bookings-list" class="space-y-4">
-        <!-- Bookings injected dynamically by JS -->
+      <!-- Split Dashboard: Upcoming/Pending & Completed -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Upcoming / Pending -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              Upcoming & Pending Sessions
+            </h3>
+            <span id="pending-count-badge" class="text-xs font-bold bg-amber-50 text-amber-700 px-2.5 py-0.5 rounded-full">0</span>
+          </div>
+          <div id="pending-bookings-list" class="space-y-4">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+
+        <!-- Completed Sessions -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              Completed & Reviewed
+            </h3>
+            <span id="completed-count-badge" class="text-xs font-bold bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">0</span>
+          </div>
+          <div id="completed-bookings-list" class="space-y-4">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
       </div>
     </section>
 
   </main>
 
   <!-- FOOTER -->
-  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-    SkillSwap Campus Prototype (50% Milestone Demo) &bull; Aligned with UN SDGs 4 & 10
+  <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2 font-semibold text-slate-700">
+        <i class="fa-solid fa-repeat text-indigo-600"></i>
+        SkillSwap: The Campus TimeBank
+      </div>
+      <div>Aligned with UN SDG 4 (Quality Education) & SDG 10 (Reduced Inequalities)</div>
+    </div>
   </footer>
 
-  <!-- MODAL 1: OFFER A SKILL FORM -->
-  <div id="post-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+  <!-- MODAL 1: AUTHENTICATION (LOGIN / SIGN UP) -->
+  <div id="auth-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl animate-modal">
       <div class="flex justify-between items-center mb-4">
-        <h3 class="text-lg font-bold text-slate-900">Offer a Skill (Earn +1 Credit/hr)</h3>
-        <button onclick="closePostModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <h3 id="auth-modal-title" class="text-xl font-extrabold text-slate-900">Welcome to SkillSwap</h3>
+        <button onclick="closeModal('auth-modal')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-5">
+        <button type="button" onclick="setAuthMode('login')" id="auth-tab-login" class="py-2 rounded-lg text-sm font-semibold bg-white text-indigo-600 shadow-sm transition">Log In</button>
+        <button type="button" onclick="setAuthMode('signup')" id="auth-tab-signup" class="py-2 rounded-lg text-sm font-semibold text-slate-600 transition">Sign Up (+3 Credits)</button>
+      </div>
+
+      <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div id="signup-extra-fields" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+            <input type="text" id="auth-name" placeholder="e.g., Menzi D." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Major / Year</label>
+            <input type="text" id="auth-major" placeholder="e.g., Informatics Yr 3" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Campus Email</label>
+          <input type="email" id="auth-email" required placeholder="student@university.edu" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input type="password" id="auth-password" required minlength="6" placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <p id="auth-error" class="text-xs text-rose-600 font-medium hidden"></p>
+        <button type="submit" id="auth-submit-btn" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow transition">
+          Log In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: OFFER A SKILL -->
+  <div id="post-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-modal max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <h3 class="text-xl font-extrabold text-slate-900">Offer a Skill</h3>
+          <p class="text-xs text-emerald-600 font-semibold"><i class="fa-solid fa-gift"></i> Earn +1 bonus Time Credit for contributing a listing!</p>
+        </div>
+        <button onclick="closeModal('post-modal')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <form onsubmit="handlePostSkill(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Skill Title</label>
-          <input type="text" id="skill-title" required placeholder="e.g., C++ Data Structures Help" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Skill Title *</label>
+          <input type="text" id="skill-title" required placeholder="e.g., JavaScript Async/Await & APIs" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
-            <select id="skill-category" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white outline-none">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
+            <select id="skill-category" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
               <option value="Tech & Coding">Tech & Coding</option>
               <option value="Languages">Languages</option>
               <option value="Academics">Academics</option>
@@ -142,350 +328,902 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Your Name / Major</label>
-            <input type="text" id="skill-tutor" required placeholder="e.g., Alex (CS Yr 2)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Your Name / Major *</label>
+            <input type="text" id="skill-tutor" required placeholder="e.g., Alex Chen (CS Yr 2)" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">What will you teach in 1 hour?</label>
-          <textarea id="skill-desc" rows="3" required placeholder="Describe your session, tools needed, and skill level..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"></textarea>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">What will you teach in 1 hour? *</label>
+          <textarea id="skill-desc" rows="3" required minlength="15" placeholder="Describe the session scope, prerequisites, and tools needed..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Skill You Want in Return (Optional)</label>
-          <input type="text" id="skill-wanted" placeholder="e.g., Conversational Mandarin or UI Design" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none" />
+          <input type="text" id="skill-wanted" placeholder="e.g., Conversational Mandarin or UI Design" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
         </div>
         <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closePostModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
-          <button type="submit" class="px-4 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow">Publish Listing</button>
+          <button type="button" onclick="closeModal('post-modal')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow transition">Publish Listing</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 2: BOOKING CONFIRMATION -->
-  <div id="book-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+  <!-- MODAL 3: BOOKING CONFIRMATION -->
+  <div id="book-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl animate-modal">
       <div class="flex justify-between items-center mb-3">
-        <span id="modal-category" class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Category</span>
-        <button onclick="closeBookModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <span id="book-modal-category" class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">Category</span>
+        <button onclick="closeModal('book-modal')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-      <h3 id="modal-title" class="text-xl font-bold text-slate-900 mb-1">Skill Title</h3>
-      <p id="modal-tutor" class="text-xs text-slate-500 mb-4">Offered by Tutor</p>
-      <p id="modal-desc" class="text-sm text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-100 mb-4">Description</p>
-      
+      <h3 id="book-modal-title" class="text-xl font-extrabold text-slate-900 mb-1">Skill Title</h3>
+      <p id="book-modal-tutor" class="text-xs text-slate-500 mb-3">Offered by Tutor</p>
+      <p id="book-modal-desc" class="text-sm text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-200 mb-4">Description</p>
+
       <div class="mb-4">
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Select Preferred Time Slot</label>
-        <select id="booking-time" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Preferred Time Slot & Location</label>
+        <select id="booking-time" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
           <option>Tomorrow, 4:00 PM – 5:00 PM (Campus Library)</option>
           <option>Thursday, 7:00 PM – 8:00 PM (Online / Google Meet)</option>
-          <option>Saturday, 2:00 PM – 3:00 PM (Student Union)</option>
+          <option>Friday, 2:00 PM – 3:00 PM (Student Union Café)</option>
+          <option>Saturday, 10:30 AM – 11:30 AM (Design Building Lab)</option>
         </select>
       </div>
 
-      <div class="flex items-center justify-between bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg text-xs text-amber-800 mb-5">
-        <span>Session Cost:</span>
+      <div class="flex items-center justify-between bg-amber-50 border border-amber-200 px-3.5 py-2.5 rounded-xl text-xs text-amber-800 mb-5">
+        <span class="font-medium"><i class="fa-solid fa-shield-halved mr-1"></i> Credit Reservation</span>
         <span class="font-bold">1 Time Credit (1 Hour)</span>
       </div>
 
       <div class="flex justify-end gap-2">
-        <button onclick="closeBookModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
-        <button onclick="confirmBooking()" class="px-5 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow">
-          Confirm & Spend 1 Credit
+        <button onclick="closeModal('book-modal')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+        <button onclick="confirmBooking()" class="px-5 py-2.5 text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow transition">
+          Confirm & Reserve 1 Credit
         </button>
       </div>
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
-    <i class="fa-solid fa-circle-check text-emerald-400"></i>
-    <span id="toast-msg">Action successful!</span>
+  <!-- MODAL 4: IN-APP MESSAGING / CHAT DRAWER -->
+  <div id="chat-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-end z-50">
+    <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col animate-modal">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="chat-title" class="font-bold text-slate-900 text-sm">Session Chat</h3>
+          <p id="chat-subtitle" class="text-xs text-slate-500">Coordinate safely without sharing emails</p>
+        </div>
+        <button onclick="closeModal('chat-modal')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Messages Stream -->
+      <div id="chat-messages" class="flex-grow p-4 overflow-y-auto space-y-3 bg-slate-50/50">
+        <!-- Dynamically rendered -->
+      </div>
+
+      <!-- Quick Suggestions -->
+      <div class="px-4 py-2 border-t border-slate-100 bg-white flex gap-1.5 overflow-x-auto">
+        <button onclick="sendQuickReply('See you at the Campus Library 2F!')" class="shrink-0 text-[11px] bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 px-2.5 py-1 rounded-full transition">See you at Library 2F</button>
+        <button onclick="sendQuickReply('Can we meet online on Google Meet?')" class="shrink-0 text-[11px] bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 px-2.5 py-1 rounded-full transition">Online Meet?</button>
+        <button onclick="sendQuickReply('I am running 5 mins late, sorry!')" class="shrink-0 text-[11px] bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 px-2.5 py-1 rounded-full transition">5 mins late</button>
+      </div>
+
+      <!-- Input -->
+      <form onsubmit="handleSendMessage(event)" class="p-3 border-t border-slate-200 bg-white flex gap-2">
+        <input type="text" id="chat-input" required placeholder="Type a message..." autocomplete="off"
+          class="flex-grow px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-semibold transition">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+    </div>
   </div>
 
-  <!-- JAVASCRIPT LOGIC -->
-  <script>
-    // Initial Sample Data for Demo
-    const defaultSkills = [
+  <!-- MODAL 5: 5-STAR PEER REVIEW -->
+  <div id="review-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl animate-modal">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-xl font-extrabold text-slate-900">Rate Your Session</h3>
+        <button onclick="closeModal('review-modal')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <p id="review-modal-subtitle" class="text-xs text-slate-500 mb-4">Your review builds trust across the campus TimeBank.</p>
+
+      <form onsubmit="handleReviewSubmit(event)" class="space-y-4">
+        <div class="text-center py-2">
+          <div id="star-selector" class="flex justify-center gap-2 text-3xl text-slate-300 cursor-pointer">
+            <i class="fa-solid fa-star transition hover:scale-110" onclick="setRating(1)"></i>
+            <i class="fa-solid fa-star transition hover:scale-110" onclick="setRating(2)"></i>
+            <i class="fa-solid fa-star transition hover:scale-110" onclick="setRating(3)"></i>
+            <i class="fa-solid fa-star transition hover:scale-110" onclick="setRating(4)"></i>
+            <i class="fa-solid fa-star transition hover:scale-110" onclick="setRating(5)"></i>
+          </div>
+          <p id="rating-label" class="text-xs font-semibold text-amber-600 mt-2">Select a rating (1–5 stars)</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Short Feedback</label>
+          <textarea id="review-comment" rows="3" required placeholder="How helpful was the tutoring session?"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('review-modal')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow transition">Submit Review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium transform translate-y-24 opacity-0 transition-all duration-300 z-[60] flex items-center gap-2.5 max-w-sm">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-msg">Done!</span>
+  </div>
+
+  <!-- FIREBASE & APPLICATION LOGIC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      onSnapshot,
+      getDocs,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Default sample campus listings
+    const DEFAULT_SKILLS = [
       {
-        id: 1,
-        title: "Python & C++ Data Structures Debugging",
-        category: "Tech & Coding",
-        tutor: "Kevin Lin (Informatics Yr 3)",
-        desc: "Stuck on linked lists, trees, or homework bugs? Bring your code and we will trace and fix it step-by-step.",
-        wanted: "English Speaking Practice"
+        id: 'seed-python',
+        title: 'Python & C++ Data Structures Debugging',
+        category: 'Tech & Coding',
+        tutor: 'Kevin Lin (Informatics Yr 3)',
+        desc: 'Stuck on linked lists, trees, recursion, or homework bugs? Bring your code and we will trace and fix it step-by-step.',
+        wanted: 'English Speaking Practice',
+        avgRating: 4.9,
+        reviewCount: 4
       },
       {
-        id: 2,
-        title: "Conversational Mandarin & Survival Phrases",
-        category: "Languages",
-        tutor: "Chloe Chen (Applied Linguistics)",
-        desc: "Practice ordering food, asking directions, and daily campus conversations in a relaxed 1-on-1 coffee chat.",
-        wanted: "Guitar Chords or Photography"
+        id: 'seed-mandarin',
+        title: 'Conversational Mandarin & Survival Phrases',
+        category: 'Languages',
+        tutor: 'Chloe Chen (Applied Linguistics)',
+        desc: 'Practice ordering food, asking directions, and daily Taiwan campus conversations in a relaxed 1-on-1 coffee chat.',
+        wanted: 'Guitar Chords or Photography',
+        avgRating: 5.0,
+        reviewCount: 3
       },
       {
-        id: 3,
-        title: "Calculus I & Linear Algebra Exam Prep",
-        category: "Academics",
-        tutor: "David Wu (Mechanical Eng.)",
-        desc: "Clear visual explanations of derivatives, integrals, and matrix transformations with past exam walkthroughs.",
-        wanted: "Web Design / CSS"
+        id: 'seed-calculus',
+        title: 'Calculus I & Linear Algebra Exam Prep',
+        category: 'Academics',
+        tutor: 'David Wu (Mechanical Eng.)',
+        desc: 'Clear visual explanations of derivatives, integrals, eigenvalues, and matrix transformations with past exam walkthroughs.',
+        wanted: 'Web Design / CSS',
+        avgRating: 4.8,
+        reviewCount: 2
       },
       {
-        id: 4,
-        title: "Acoustic Guitar Basics & Chords",
-        category: "Arts & Music",
-        tutor: "Maya Lin (Design Yr 2)",
-        desc: "Learn your first 4 open chords, strumming patterns, and play a full pop song within 60 minutes. Extra guitar available!",
-        wanted: "Excel or Data Analysis"
+        id: 'seed-guitar',
+        title: 'Acoustic Guitar Basics & Chords',
+        category: 'Arts & Music',
+        tutor: 'Maya Lin (Design Yr 2)',
+        desc: 'Learn your first 4 open chords, strumming patterns, and play a full pop song within 60 minutes. Extra guitar available!',
+        wanted: 'Excel or Data Analysis',
+        avgRating: 4.9,
+        reviewCount: 3
       },
       {
-        id: 5,
-        title: "IELTS / TOEFL Speaking Mock Interview",
-        category: "Languages",
-        tutor: "Menzi D. (IBPI Student)",
-        desc: "Full 1-hour speaking practice with instant vocabulary upgrades, fluency tips, and confidence building.",
-        wanted: "Traditional Chinese Reading"
+        id: 'seed-ielts',
+        title: 'IELTS / TOEFL Speaking Mock Interview',
+        category: 'Languages',
+        tutor: 'Menzi D. (IBPI Student)',
+        desc: 'Full 1-hour speaking practice with instant vocabulary upgrades, fluency tips, and confidence building for presentations.',
+        wanted: 'Traditional Chinese Reading',
+        avgRating: 5.0,
+        reviewCount: 5
       },
       {
-        id: 6,
-        title: "Figma UI/UX Wireframing Crash Course",
-        category: "Tech & Coding",
-        tutor: "Sarah Tseng (Info Comm.)",
-        desc: "Learn auto-layout, components, and prototyping in Figma to build clean interfaces for your class projects.",
-        wanted: "Spanish or French Basics"
+        id: 'seed-figma',
+        title: 'Figma UI/UX Wireframing Crash Course',
+        category: 'Tech & Coding',
+        tutor: 'Sarah Tseng (Info Comm.)',
+        desc: 'Learn auto-layout, components, and interactive prototyping in Figma to build clean interfaces for your class projects.',
+        wanted: 'Spanish or French Basics',
+        avgRating: 4.7,
+        reviewCount: 2
       }
     ];
 
-    // App State (loaded from localStorage if available)
-    let skills = JSON.parse(localStorage.getItem('skillswap_skills')) || defaultSkills;
-    let bookings = JSON.parse(localStorage.getItem('skillswap_bookings')) || [];
-    let credits = parseInt(localStorage.getItem('skillswap_credits')) || 3;
+    // App State
+    let useCloud = false;
+    let db = null;
+    let auth = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'skillswap-campus';
+    let currentUser = { uid: 'guest', displayName: 'Guest Student', email: 'guest@campus.edu', credits: 3, isAnon: true };
+    let skills = [...DEFAULT_SKILLS];
+    let bookings = [];
+    let reviews = [];
     let currentCategory = 'All';
+    let authMode = 'login';
     let selectedSkillId = null;
+    let activeChatBookingId = null;
+    let activeReviewBookingId = null;
+    let selectedRating = 5;
 
-    function saveState() {
-      localStorage.setItem('skillswap_skills', JSON.stringify(skills));
-      localStorage.setItem('skillswap_bookings', JSON.stringify(bookings));
-      localStorage.setItem('skillswap_credits', credits);
+    // Initialize Firebase if environment config exists, otherwise gracefully use in-memory demo mode
+    async function initApp() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+          useCloud = true;
+
+          // Sign in first (Rule 3)
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          onAuthStateChanged(auth, (user) => {
+            if (!user) return;
+            currentUser = {
+              uid: user.uid,
+              displayName: user.displayName || (user.isAnonymous ? 'Campus Guest' : user.email.split('@')[0]),
+              email: user.email || '',
+              credits: currentUser.credits ?? 3,
+              isAnon: user.isAnonymous
+            };
+            updateAuthUI();
+            subscribeToCloudData();
+          });
+
+          const badge = document.getElementById('connection-badge');
+          if (badge) badge.textContent = 'Cloud Sync';
+        } else {
+          // Graceful local in-memory mode
+          const badge = document.getElementById('connection-badge');
+          if (badge) badge.textContent = 'Demo Mode';
+          updateAuthUI();
+          renderAll();
+        }
+      } catch (err) {
+        console.warn('Running in standalone demo mode:', err);
+        useCloud = false;
+        const badge = document.getElementById('connection-badge');
+        if (badge) badge.textContent = 'Demo Mode';
+        updateAuthUI();
+        renderAll();
+      }
+    }
+
+    function subscribeToCloudData() {
+      if (!useCloud || !db || !currentUser?.uid) return;
+
+      const skillsRef = collection(db, 'artifacts', appId, 'public', 'data', 'skills');
+      onSnapshot(skillsRef, async (snapshot) => {
+        if (snapshot.empty) {
+          for (const item of DEFAULT_SKILLS) {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'skills', item.id), item);
+          }
+          return;
+        }
+        skills = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        skills.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderAll();
+      }, (err) => console.error('Skills listener error:', err));
+
+      const bookingsRef = collection(db, 'artifacts', appId, 'public', 'data', 'bookings');
+      onSnapshot(bookingsRef, (snapshot) => {
+        bookings = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        bookings.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderAll();
+      }, (err) => console.error('Bookings listener error:', err));
+
+      const reviewsRef = collection(db, 'artifacts', appId, 'public', 'data', 'reviews');
+      onSnapshot(reviewsRef, (snapshot) => {
+        reviews = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, (err) => console.error('Reviews listener error:', err));
+    }
+
+    // ---------- UI RENDERING ----------
+    function renderAll() {
       updateHeaderUI();
+      renderSkills();
+      renderBookings();
     }
 
     function updateHeaderUI() {
-      document.getElementById('credit-balance').innerText = credits;
-      document.getElementById('booking-count').innerText = bookings.length;
+      document.getElementById('credit-balance').innerText = currentUser.credits;
+      const myBookings = bookings.filter(b => b.studentId === currentUser.uid || !useCloud);
+      document.getElementById('booking-count').innerText = myBookings.length;
+      document.getElementById('stat-listings').innerText = skills.length;
+      document.getElementById('stat-sessions').innerText = myBookings.length;
+      const totalReviews = DEFAULT_SKILLS.reduce((acc, s) => acc + (s.reviewCount || 0), 0) + reviews.length;
+      document.getElementById('stat-reviews').innerText = totalReviews;
+
+      const hasPending = myBookings.some(b => b.status === 'Pending');
+      document.getElementById('nav-notif-dot').classList.toggle('hidden', !hasPending);
     }
 
-    // Category Filter Logic
-    function setCategory(cat) {
-      currentCategory = cat;
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        if (btn.innerText === cat) {
-          btn.className = "cat-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white";
-        } else {
-          btn.className = "cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100";
-        }
-      });
-      renderSkills();
+    function updateAuthUI() {
+      const area = document.getElementById('auth-area');
+      if (currentUser && !currentUser.isAnon) {
+        area.innerHTML = `
+          <div class="hidden sm:flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700">
+            <i class="fa-solid fa-circle-user text-indigo-600 text-sm"></i>
+            <span>${escapeHtml(currentUser.displayName)}</span>
+          </div>
+          <button onclick="handleLogout()" title="Log Out"
+            class="bg-white border border-slate-300 hover:border-rose-300 hover:text-rose-600 text-slate-600 px-3 py-2 rounded-xl text-xs font-semibold transition">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        `;
+      } else {
+        area.innerHTML = `
+          <button onclick="openAuthModal('login')" id="btn-open-auth"
+            class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-user"></i>
+            <span>Log In</span>
+          </button>
+        `;
+      }
     }
 
-    // Render Marketplace Cards
+    function getSkillRating(skill) {
+      const related = reviews.filter(r => r.skillId === skill.id);
+      if (related.length === 0) {
+        return { avg: skill.avgRating || 5.0, count: skill.reviewCount || 1 };
+      }
+      const baseSum = (skill.avgRating || 5.0) * (skill.reviewCount || 0);
+      const newSum = related.reduce((sum, r) => sum + r.rating, 0);
+      const totalCount = (skill.reviewCount || 0) + related.length;
+      return { avg: (baseSum + newSum) / totalCount, count: totalCount };
+    }
+
     function renderSkills() {
       const grid = document.getElementById('skills-grid');
-      const query = document.getElementById('search-input').value.toLowerCase();
+      const query = (document.getElementById('search-input').value || '').toLowerCase().trim();
 
       const filtered = skills.filter(s => {
         const matchesCat = currentCategory === 'All' || s.category === currentCategory;
-        const matchesSearch = s.title.toLowerCase().includes(query) || 
-                              s.desc.toLowerCase().includes(query) || 
-                              s.tutor.toLowerCase().includes(query);
+        const matchesSearch = !query ||
+          (s.title || '').toLowerCase().includes(query) ||
+          (s.desc || '').toLowerCase().includes(query) ||
+          (s.tutor || '').toLowerCase().includes(query) ||
+          (s.wanted || '').toLowerCase().includes(query);
         return matchesCat && matchesSearch;
       });
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">No matching skills found. Try another keyword or offer your own!</div>`;
+        grid.innerHTML = `
+          <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl py-16 px-4 text-center">
+            <i class="fa-solid fa-magnifying-glass text-slate-300 text-3xl mb-3"></i>
+            <p class="text-slate-600 font-semibold mb-1">No matching skills found</p>
+            <p class="text-slate-400 text-xs mb-4">Try a different keyword or be the first to offer this skill!</p>
+            <button onclick="openPostModal()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl">Offer a Skill</button>
+          </div>
+        `;
         return;
       }
 
-      grid.innerHTML = filtered.map(skill => `
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between">
-          <div>
-            <div class="flex justify-between items-start mb-3">
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700">${skill.category}</span>
-              <span class="text-xs font-bold text-amber-600 flex items-center gap-1">
-                <i class="fa-solid fa-clock"></i> 1 Credit
-              </span>
-            </div>
-            <h3 class="font-bold text-lg text-slate-900 mb-1 leading-snug">${skill.title}</h3>
-            <p class="text-xs text-slate-500 mb-3"><i class="fa-solid fa-user-graduate mr-1"></i> ${skill.tutor}</p>
-            <p class="text-sm text-slate-600 mb-4 line-clamp-3">${skill.desc}</p>
-          </div>
-          
-          <div class="pt-3 border-t border-slate-100">
-            <div class="text-xs text-slate-500 mb-3">
-              <span class="font-semibold text-slate-700">Looking for:</span> ${skill.wanted || 'Open to anything'}
-            </div>
-            <button onclick="openBookModal(${skill.id})" class="w-full py-2 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold rounded-lg transition">
-              Request 1-Hour Session
-            </button>
-          </div>
-        </div>
-      `).join('');
-    }
+      grid.innerHTML = filtered.map(skill => {
+        const rating = getSkillRating(skill);
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition duration-200 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center mb-3">
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">${escapeHtml(skill.category)}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-amber-500 flex items-center gap-1" title="Average rating">
+                    <i class="fa-solid fa-star"></i> ${rating.avg.toFixed(1)}
+                    <span class="text-slate-400 font-normal">(${rating.count})</span>
+                  </span>
+                  <span class="text-xs font-bold text-slate-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                    1 Credit
+                  </span>
+                </div>
+              </div>
 
-    // Render User Dashboard Bookings
-    function renderBookings() {
-      const list = document.getElementById('bookings-list');
-      if (bookings.length === 0) {
-        list.innerHTML = `
-          <div class="bg-white border border-slate-200 rounded-xl p-10 text-center">
-            <p class="text-slate-500 text-sm mb-3">You haven't requested any skill sessions yet.</p>
-            <button onclick="switchTab('marketplace')" class="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg">Browse Skills</button>
-          </div>`;
-        return;
-      }
-
-      list.innerHTML = bookings.map((b, index) => `
-        <div class="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-          <div>
-            <div class="flex items-center gap-2 mb-1">
-              <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">${b.status}</span>
-              <span class="text-xs text-slate-400">${b.time}</span>
+              <h3 class="font-bold text-lg text-slate-900 mb-1 leading-snug">${escapeHtml(skill.title)}</h3>
+              <p class="text-xs text-slate-500 mb-3 flex items-center gap-1.5">
+                <i class="fa-solid fa-user-graduate text-indigo-500"></i>
+                ${escapeHtml(skill.tutor)}
+              </p>
+              <p class="text-sm text-slate-600 mb-4 line-clamp-3 leading-relaxed">${escapeHtml(skill.desc)}</p>
             </div>
-            <h4 class="font-bold text-slate-900">${b.title}</h4>
-            <p class="text-xs text-slate-500">Tutor: ${b.tutor}</p>
-          </div>
-          <div class="flex items-center gap-2">
-            ${b.status === 'Pending' ? `
-              <button onclick="completeSession(${index})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg">
-                Mark Completed
+
+            <div class="pt-3 border-t border-slate-100">
+              <div class="text-xs text-slate-500 mb-3 flex items-center gap-1.5">
+                <i class="fa-solid fa-right-left text-emerald-500"></i>
+                <span><strong class="text-slate-700">Swap for:</strong> ${escapeHtml(skill.wanted || 'Open to anything')}</span>
+              </div>
+              <button onclick="openBookModal('${skill.id}')"
+                class="w-full py-2.5 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2">
+                <i class="fa-regular fa-calendar-plus"></i> Request 1-Hour Session
               </button>
-            ` : `<span class="text-xs font-semibold text-emerald-600"><i class="fa-solid fa-check-double"></i> Completed</span>`}
-          </div>
-        </div>
-      `).join('');
+            </div>
+          </article>
+        `;
+      }).join('');
     }
 
-    // Tab Switching
-    function switchTab(tab) {
-      const marketView = document.getElementById('view-marketplace');
-      const dashView = document.getElementById('view-dashboard');
-      const marketTab = document.getElementById('tab-marketplace');
-      const dashTab = document.getElementById('tab-dashboard');
+    function renderBookings() {
+      const pendingList = document.getElementById('pending-bookings-list');
+      const completedList = document.getElementById('completed-bookings-list');
+      const myBookings = bookings.filter(b => b.studentId === currentUser.uid || !useCloud);
 
-      if (tab === 'marketplace') {
-        marketView.classList.remove('hidden');
-        dashView.classList.add('hidden');
-        marketTab.className = "px-4 py-1.5 rounded-md text-sm font-semibold bg-white text-indigo-600 shadow-sm transition";
-        dashTab.className = "px-4 py-1.5 rounded-md text-sm font-semibold text-slate-600 hover:text-slate-900 transition";
-        renderSkills();
+      const pending = myBookings.filter(b => b.status === 'Pending');
+      const completed = myBookings.filter(b => b.status === 'Completed');
+
+      document.getElementById('pending-count-badge').innerText = pending.length;
+      document.getElementById('completed-count-badge').innerText = completed.length;
+
+      if (pending.length === 0) {
+        pendingList.innerHTML = `
+          <div class="text-center py-8 border border-dashed border-slate-200 rounded-xl">
+            <p class="text-sm text-slate-400 mb-3">No upcoming sessions yet.</p>
+            <button onclick="switchTab('marketplace')" class="px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-xl text-xs font-bold transition">Browse Skills</button>
+          </div>`;
       } else {
-        marketView.classList.add('hidden');
-        dashView.classList.remove('hidden');
-        dashTab.className = "px-4 py-1.5 rounded-md text-sm font-semibold bg-white text-indigo-600 shadow-sm transition";
-        marketTab.className = "px-4 py-1.5 rounded-md text-sm font-semibold text-slate-600 hover:text-slate-900 transition";
-        renderBookings();
+        pendingList.innerHTML = pending.map(b => `
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60 hover:bg-white transition">
+            <div class="flex justify-between items-start gap-2 mb-2">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Pending Settlement</span>
+              <span class="text-[11px] text-slate-500 font-medium">${escapeHtml(b.time)}</span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-sm mb-0.5">${escapeHtml(b.title)}</h4>
+            <p class="text-xs text-slate-500 mb-3">Tutor: ${escapeHtml(b.tutor)}</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openChatModal('${b.id}')"
+                class="flex-1 px-3 py-2 bg-white border border-slate-300 hover:border-indigo-400 text-slate-700 text-xs font-semibold rounded-lg transition flex items-center justify-center gap-1.5">
+                <i class="fa-regular fa-comments text-indigo-600"></i> Chat (${(b.messages || []).length})
+              </button>
+              <button onclick="completeSession('${b.id}')"
+                class="flex-1 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-check"></i> Mark Completed
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (completed.length === 0) {
+        completedList.innerHTML = `
+          <div class="text-center py-8 border border-dashed border-slate-200 rounded-xl">
+            <p class="text-sm text-slate-400">Completed sessions and your peer reviews will appear here.</p>
+          </div>`;
+      } else {
+        completedList.innerHTML = completed.map(b => `
+          <div class="border border-emerald-200 rounded-xl p-4 bg-emerald-50/40">
+            <div class="flex justify-between items-start gap-2 mb-2">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                <i class="fa-solid fa-check-double mr-0.5"></i> Completed & Settled
+              </span>
+              <span class="text-[11px] text-slate-500">${escapeHtml(b.time)}</span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-sm mb-0.5">${escapeHtml(b.title)}</h4>
+            <p class="text-xs text-slate-500 mb-3">Tutor: ${escapeHtml(b.tutor)}</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openChatModal('${b.id}')"
+                class="px-3 py-1.5 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50 transition">
+                <i class="fa-regular fa-comments mr-1"></i> History
+              </button>
+              ${b.reviewed ? `
+                <span class="px-3 py-1.5 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold rounded-lg flex items-center gap-1">
+                  <i class="fa-solid fa-star text-amber-500"></i> Rated ${b.rating}/5
+                </span>
+              ` : `
+                <button onclick="openReviewModal('${b.id}')"
+                  class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg transition flex items-center gap-1">
+                  <i class="fa-regular fa-star"></i> Leave 5-Star Review
+                </button>
+              `}
+            </div>
+          </div>
+        `).join('');
       }
     }
 
-    // Post Skill Modal Controls
-    function openPostModal() {
-      document.getElementById('post-modal').classList.remove('hidden');
-      document.getElementById('post-modal').classList.add('flex');
-    }
-    function closePostModal() {
-      document.getElementById('post-modal').classList.add('hidden');
-      document.getElementById('post-modal').classList.remove('flex');
-    }
+    // ---------- EVENT HANDLERS ----------
+    window.switchTab = function(tab) {
+      const mView = document.getElementById('view-marketplace');
+      const dView = document.getElementById('view-dashboard');
+      const mTab = document.getElementById('tab-marketplace');
+      const dTab = document.getElementById('tab-dashboard');
+      if (tab === 'marketplace') {
+        mView.classList.remove('hidden');
+        dView.classList.add('hidden');
+        mTab.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-semibold bg-white text-indigo-600 shadow-sm transition flex items-center justify-center gap-2';
+        dTab.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-2 relative';
+      } else {
+        mView.classList.add('hidden');
+        dView.classList.remove('hidden');
+        dTab.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-semibold bg-white text-indigo-600 shadow-sm transition flex items-center justify-center gap-2 relative';
+        mTab.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-2';
+      }
+      renderAll();
+    };
 
-    function handlePostSkill(e) {
+    window.setCategory = function(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.textContent.trim() === cat) {
+          btn.className = 'cat-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-xs transition';
+        } else {
+          btn.className = 'cat-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 transition';
+        }
+      });
+      renderSkills();
+    };
+
+    window.renderSkills = renderSkills;
+
+    // Modals
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+    window.closeModal = function(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    };
+
+    // Auth Modal
+    window.openAuthModal = function(mode = 'login') {
+      setAuthMode(mode);
+      document.getElementById('auth-error').classList.add('hidden');
+      openModal('auth-modal');
+    };
+
+    window.setAuthMode = function(mode) {
+      authMode = mode;
+      const isSignup = mode === 'signup';
+      document.getElementById('signup-extra-fields').classList.toggle('hidden', !isSignup);
+      document.getElementById('auth-modal-title').innerText = isSignup ? 'Join SkillSwap Campus' : 'Welcome Back';
+      document.getElementById('auth-submit-btn').innerText = isSignup ? 'Create Account (+3 Credits)' : 'Log In';
+      document.getElementById('auth-tab-login').className = !isSignup
+        ? 'py-2 rounded-lg text-sm font-semibold bg-white text-indigo-600 shadow-sm transition'
+        : 'py-2 rounded-lg text-sm font-semibold text-slate-600 transition';
+      document.getElementById('auth-tab-signup').className = isSignup
+        ? 'py-2 rounded-lg text-sm font-semibold bg-white text-indigo-600 shadow-sm transition'
+        : 'py-2 rounded-lg text-sm font-semibold text-slate-600 transition';
+    };
+
+    window.handleAuthSubmit = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const name = document.getElementById('auth-name').value.trim() || email.split('@')[0];
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+
+      try {
+        if (useCloud && auth) {
+          if (authMode === 'signup') {
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            await updateProfile(cred.user, { displayName: name });
+            currentUser = { uid: cred.user.uid, displayName: name, email, credits: 3, isAnon: false };
+            showToast('Account created! You received 3 starter Time Credits.');
+          } else {
+            const cred = await signInWithEmailAndPassword(auth, email, password);
+            currentUser = {
+              uid: cred.user.uid,
+              displayName: cred.user.displayName || email.split('@')[0],
+              email,
+              credits: currentUser.credits ?? 3,
+              isAnon: false
+            };
+            showToast(`Welcome back, ${currentUser.displayName}!`);
+          }
+        } else {
+          currentUser = { uid: 'demo-' + Date.now(), displayName: name, email, credits: 3, isAnon: false };
+          showToast(authMode === 'signup' ? 'Demo account created (+3 Credits)!' : `Logged in as ${name}!`);
+        }
+        updateAuthUI();
+        updateHeaderUI();
+        closeModal('auth-modal');
+      } catch (err) {
+        errEl.innerText = err.message.replace('Firebase: ', '');
+        errEl.classList.remove('hidden');
+      }
+    };
+
+    window.handleLogout = async function() {
+      if (useCloud && auth) {
+        await signOut(auth);
+        await signInAnonymously(auth);
+      } else {
+        currentUser = { uid: 'guest', displayName: 'Guest Student', email: 'guest@campus.edu', credits: 3, isAnon: true };
+        updateAuthUI();
+        updateHeaderUI();
+      }
+      showToast('You have been logged out.');
+    };
+
+    // Offer a Skill
+    window.openPostModal = function() {
+      const tutorInput = document.getElementById('skill-tutor');
+      if (currentUser && !currentUser.isAnon && !tutorInput.value) {
+        tutorInput.value = currentUser.displayName;
+      }
+      openModal('post-modal');
+    };
+
+    window.handlePostSkill = async function(e) {
       e.preventDefault();
       const newSkill = {
-        id: Date.now(),
-        title: document.getElementById('skill-title').value,
+        id: 'skill-' + Date.now(),
+        title: document.getElementById('skill-title').value.trim(),
         category: document.getElementById('skill-category').value,
-        tutor: document.getElementById('skill-tutor').value,
-        desc: document.getElementById('skill-desc').value,
-        wanted: document.getElementById('skill-wanted').value
+        tutor: document.getElementById('skill-tutor').value.trim(),
+        desc: document.getElementById('skill-desc').value.trim(),
+        wanted: document.getElementById('skill-wanted').value.trim(),
+        avgRating: 5.0,
+        reviewCount: 0,
+        ownerId: currentUser.uid,
+        createdAt: Date.now()
       };
-      skills.unshift(newSkill);
-      credits += 1; // Bonus 1 credit for contributing a skill listing
-      saveState();
-      renderSkills();
-      closePostModal();
+
+      if (useCloud && db) {
+        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'skills'), newSkill);
+      } else {
+        skills.unshift(newSkill);
+      }
+      currentUser.credits += 1;
       e.target.reset();
-      showToast("Skill published! You earned +1 starter credit.");
-    }
+      closeModal('post-modal');
+      renderAll();
+      showToast('Skill published! +1 bonus Time Credit added.');
+    };
 
-    // Book Session Modal Controls
-    function openBookModal(id) {
-      const skill = skills.find(s => s.id === id);
+    // Booking
+    window.openBookModal = function(skillId) {
+      const skill = skills.find(s => s.id === skillId);
       if (!skill) return;
-      selectedSkillId = id;
-      document.getElementById('modal-category').innerText = skill.category;
-      document.getElementById('modal-title').innerText = skill.title;
-      document.getElementById('modal-tutor').innerText = `Offered by ${skill.tutor}`;
-      document.getElementById('modal-desc').innerText = skill.desc;
-      
-      document.getElementById('book-modal').classList.remove('hidden');
-      document.getElementById('book-modal').classList.add('flex');
-    }
-    function closeBookModal() {
-      document.getElementById('book-modal').classList.add('hidden');
-      document.getElementById('book-modal').classList.remove('flex');
-    }
+      selectedSkillId = skillId;
+      document.getElementById('book-modal-category').innerText = skill.category;
+      document.getElementById('book-modal-title').innerText = skill.title;
+      document.getElementById('book-modal-tutor').innerText = `Offered by ${skill.tutor}`;
+      document.getElementById('book-modal-desc').innerText = skill.desc;
+      openModal('book-modal');
+    };
 
-    function confirmBooking() {
-      if (credits <= 0) {
-        alert("Not enough Time Credits! Offer a skill first to earn more credits.");
-        closeBookModal();
+    window.confirmBooking = async function() {
+      if (currentUser.credits <= 0) {
+        closeModal('book-modal');
+        showToast('Not enough credits! Offer a skill to earn more.', 'error');
         return;
       }
       const skill = skills.find(s => s.id === selectedSkillId);
+      if (!skill) return;
       const timeSlot = document.getElementById('booking-time').value;
-      
-      credits -= 1;
-      bookings.unshift({
+
+      const newBooking = {
+        id: 'book-' + Date.now(),
+        skillId: skill.id,
         title: skill.title,
         tutor: skill.tutor,
+        studentId: currentUser.uid,
         time: timeSlot,
-        status: 'Pending'
+        status: 'Pending',
+        reviewed: false,
+        createdAt: Date.now(),
+        messages: [
+          {
+            sender: 'tutor',
+            author: skill.tutor.split(' ')[0],
+            text: `Hi! Thanks for booking "${skill.title}". Let me know what topics you'd like to focus on!`,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          }
+        ]
+      };
+
+      currentUser.credits -= 1;
+      if (useCloud && db) {
+        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'bookings'), newBooking);
+      } else {
+        bookings.unshift(newBooking);
+      }
+
+      closeModal('book-modal');
+      renderAll();
+      showToast('Session reserved! 1 Time Credit held until completion.');
+    };
+
+    // Complete Session
+    window.completeSession = async function(bookingId) {
+      const booking = bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+      booking.status = 'Completed';
+
+      if (useCloud && db) {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bookings', bookingId), {
+          status: 'Completed'
+        });
+      }
+      renderAll();
+      showToast('Session settled! Credit transferred. You can now leave a review.');
+    };
+
+    // Chat Drawer
+    window.openChatModal = function(bookingId) {
+      const booking = bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+      activeChatBookingId = bookingId;
+      document.getElementById('chat-title').innerText = booking.title;
+      document.getElementById('chat-subtitle').innerText = `with ${booking.tutor} • ${booking.time}`;
+      renderChatMessages(booking);
+      openModal('chat-modal');
+    };
+
+    function renderChatMessages(booking) {
+      const box = document.getElementById('chat-messages');
+      const msgs = booking.messages || [];
+      box.innerHTML = msgs.map(m => `
+        <div class="flex flex-col ${m.sender === 'me' ? 'items-end' : 'items-start'}">
+          <div class="text-[10px] text-slate-400 mb-0.5 px-1">${escapeHtml(m.author || (m.sender === 'me' ? 'You' : 'Tutor'))} • ${escapeHtml(m.time || '')}</div>
+          <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-sm shadow-xs ${
+            m.sender === 'me'
+              ? 'bg-indigo-600 text-white rounded-br-sm'
+              : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
+          }">
+            ${escapeHtml(m.text)}
+          </div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function appendMessage(text) {
+      const booking = bookings.find(b => b.id === activeChatBookingId);
+      if (!booking || !text.trim()) return;
+      const newMsg = {
+        sender: 'me',
+        author: currentUser.displayName || 'You',
+        text: text.trim(),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      booking.messages = [...(booking.messages || []), newMsg];
+
+      if (useCloud && db) {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bookings', booking.id), {
+          messages: booking.messages
+        });
+      }
+      renderChatMessages(booking);
+      renderBookings();
+    }
+
+    window.handleSendMessage = async function(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const txt = input.value;
+      input.value = '';
+      await appendMessage(txt);
+    };
+
+    window.sendQuickReply = async function(text) {
+      await appendMessage(text);
+    };
+
+    // 5-Star Reviews
+    window.openReviewModal = function(bookingId) {
+      const booking = bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+      activeReviewBookingId = bookingId;
+      document.getElementById('review-modal-subtitle').innerText = `Rate your session with ${booking.tutor}`;
+      setRating(5);
+      document.getElementById('review-comment').value = '';
+      openModal('review-modal');
+    };
+
+    window.setRating = function(val) {
+      selectedRating = val;
+      const stars = document.querySelectorAll('#star-selector i');
+      stars.forEach((star, i) => {
+        if (i < val) {
+          star.className = 'fa-solid fa-star text-amber-400 transition hover:scale-110';
+        } else {
+          star.className = 'fa-solid fa-star text-slate-300 transition hover:scale-110';
+        }
       });
+      const labels = ['', 'Needs Improvement', 'Fair', 'Good', 'Very Good', 'Outstanding!'];
+      document.getElementById('rating-label').innerText = `${val}/5 — ${labels[val]}`;
+    };
 
-      saveState();
-      closeBookModal();
-      showToast("Session requested! 1 Time Credit reserved.");
-    }
+    window.handleReviewSubmit = async function(e) {
+      e.preventDefault();
+      const booking = bookings.find(b => b.id === activeReviewBookingId);
+      if (!booking) return;
+      const comment = document.getElementById('review-comment').value.trim();
 
-    function completeSession(index) {
-      bookings[index].status = 'Completed';
-      saveState();
-      renderBookings();
-      showToast("Session marked as completed!");
-    }
+      const reviewObj = {
+        skillId: booking.skillId,
+        bookingId: booking.id,
+        tutor: booking.tutor,
+        reviewer: currentUser.displayName || 'Student',
+        rating: selectedRating,
+        comment,
+        createdAt: Date.now()
+      };
 
-    function resetDemoData() {
-      localStorage.clear();
-      skills = [...defaultSkills];
+      booking.reviewed = true;
+      booking.rating = selectedRating;
+
+      if (useCloud && db) {
+        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'reviews'), reviewObj);
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bookings', booking.id), {
+          reviewed: true,
+          rating: selectedRating
+        });
+      } else {
+        reviews.push(reviewObj);
+      }
+
+      closeModal('review-modal');
+      renderAll();
+      showToast('Thank you! Your 5-star review updated the marketplace rating.');
+    };
+
+    // Reset Demo Data
+    window.resetDemoData = async function() {
+      if (useCloud && db) {
+        const bSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'bookings'));
+        for (const d of bSnap.docs) await deleteDoc(d.ref);
+        const rSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'reviews'));
+        for (const d of rSnap.docs) await deleteDoc(d.ref);
+      }
+      skills = [...DEFAULT_SKILLS];
       bookings = [];
-      credits = 3;
-      saveState();
-      renderSkills();
-      renderBookings();
-      showToast("Demo data reset to defaults.");
-    }
+      reviews = [];
+      currentUser.credits = 3;
+      renderAll();
+      showToast('Demo data reset to default sample listings.');
+    };
 
-    function showToast(msg) {
+    // Toast helper
+    function showToast(msg, type = 'success') {
       const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
       document.getElementById('toast-msg').innerText = msg;
-      toast.classList.remove('translate-y-20', 'opacity-0');
+      icon.className = type === 'error'
+        ? 'fa-solid fa-circle-exclamation text-rose-400'
+        : 'fa-solid fa-circle-check text-emerald-400';
+      toast.classList.remove('translate-y-24', 'opacity-0');
       setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0');
-      }, 3000);
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3200);
     }
 
-    // Initialize Page
-    updateHeaderUI();
-    renderSkills();
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // Boot
+    initApp();
   </script>
 </body>
 </html>
